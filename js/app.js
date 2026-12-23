@@ -3,10 +3,12 @@
   "use strict";
 
   // ——— Datos fijos ———
-  // Los cálculos del Tema 6 que ya se practican en «Problemas» (viewport, DDA, Bresenham línea y
-  // circunferencia) no entran en el test. Se filtran aquí para no cambiar los ids de las demás.
-  const EN_PROBLEMAS = ["Viewport", "DDA", "Bresenham línea", "Circunferencia"];
-  const Q = B.preguntas.filter(q => !(q.t === "RAS" && q.src.includes("EJ") && EN_PROBLEMAS.includes(q.sub)));
+  // El test es solo de teoría: fuera los cálculos (EJ) y las preguntas sobre las fórmulas de los
+  // algoritmos del Tema 6, que se practican en «Problemas». Se filtran aquí para no cambiar los ids.
+  const SOLO_PROBLEMA = new Set(["RAS-005", "RAS-014", "RAS-015", "RAS-026", "RAS-027", "RAS-029", "RAS-030", "RAS-031",
+    "RAS-032", "RAS-033", "RAS-034", "RAS-035", "RAS-141", "RAS-048", "RAS-049", "RAS-051", "RAS-052", "RAS-053", "RAS-054",
+    "RAS-055", "RAS-056", "RAS-057", "RAS-058", "RAS-059", "RAS-061", "RAS-069", "RAS-073", "RAS-074"]);
+  const Q = B.preguntas.filter(q => !q.src.includes("EJ") && !SOLO_PROBLEMA.has(q.id));
   const byId = Object.create(null);
   Q.forEach(q => (byId[q.id] = q));
 
@@ -19,11 +21,10 @@
   ];
   const TN = Object.fromEntries(TEMAS.map(t => [t.k, t]));
   const SRC = { D: "Diapositivas 2026", EJ: "Cálculo", W: "Trampa Wuolah", DP: "Daypo" };
-  // Reparto de un simulacro: algo más de peso al Tema 6, que es el más largo y el de los problemas
-  const PESOS = { RAS: 4, CUL: 3, ILU: 3, TEX: 3, RAY: 2 };
+  // Reparto de un simulacro, más o menos proporcional a lo que ocupa cada tema
+  const PESOS = { RAS: 3, CUL: 3, ILU: 3, TEX: 3, RAY: 2 };
   const NEG = /\b(NO|FALSA|FALSO|INCORRECTA|EVITAR)\b/;
 
-  const isCalc = q => q.src.includes("EJ");
   const isW = q => q.src.includes("W");
   const isDP = q => q.src.includes("DP");
   const isD = q => q.src.includes("D");
@@ -126,8 +127,6 @@
 
   // ——— Selección de preguntas ———
   function poolBySource(src) {
-    if (src === "teoria") return Q.filter(q => !isCalc(q));
-    if (src === "calc") return Q.filter(isCalc);
     return Q;
   }
   function pickWeighted(pool, n) {
@@ -187,7 +186,7 @@
   function renderHome() {
     const seen = Object.keys(S.q).filter(id => byId[id]).length;
     let n = 0, c = 0; Object.keys(S.q).forEach(id => { if (byId[id]) { n += S.q[id].n; c += S.q[id].c; } });
-    const calc = Q.filter(isCalc).length;
+    const wdp = Q.filter(q => isW(q) || isDP(q)).length;
     const pend = Q.filter(q => pending(q.id)).length;
     const d = daysLeft();
     const pr = S.prob || {};
@@ -197,7 +196,7 @@
       <section class="hero">
         <div>
           <h1>Prepara el test de teoría del Parcial 2</h1>
-          <p class="lead">${Q.length} preguntas de los Temas 6 a 10 (rasterización, culling y visibilidad, iluminación, texturas y raytracing), sacadas de las diapositivas de 2026, con cálculos rápidos, las trampas de los resúmenes de Wuolah y las preguntas de teoría del Daypo. Además, un generador de problemas del Tema 6 con corrección paso a paso.</p>
+          <p class="lead">${Q.length} preguntas de los Temas 6 a 10 (rasterización, culling y visibilidad, iluminación, texturas y raytracing), sacadas de las diapositivas de 2026, con las trampas de los resúmenes de Wuolah y las preguntas de teoría del Daypo. Además, un generador de problemas del Tema 6 con corrección paso a paso.</p>
           <div class="row">
             <a class="btn big" href="#/simulacro">Hacer un simulacro</a>
             <a class="btn big ghost" href="#/problemas">Practicar problemas</a>
@@ -209,7 +208,7 @@
       </section>
       <div class="facts">
         <span><b>${Q.length}</b>preguntas en total</span>
-        <span><b>${calc}</b>de cálculo rápido</span>
+        <span><b>${wdp}</b>de Wuolah y Daypo</span>
         <span><b>${seen}</b>ya respondidas</span>
         <span><b>${n ? pct(c, n) + " %" : "—"}</b>de acierto global</span>
         <span><b>${pend}</b>falladas por repasar</span>
@@ -259,7 +258,7 @@
     const c = S.set.sim;
     main.innerHTML = `
       <div class="page-h"><h1>Simulacro de examen</h1>
-      <p>Preguntas de los cinco temas, con algo más de peso en el Tema 6, que es el más largo. No verás si aciertas hasta entregar. Puedes dejar preguntas en blanco y marcar las dudosas.</p></div>
+      <p>Preguntas de teoría de los cinco temas, repartidas según lo que ocupa cada uno. No verás si aciertas hasta entregar. Puedes dejar preguntas en blanco y marcar las dudosas.</p></div>
       <form class="panel cfg" id="f">
         <fieldset><legend>Número de preguntas</legend><div class="chips">
           ${[20, 30, 40, 60].map(n => `<label class="chip"><input type="radio" name="n" value="${n}" ${c.n == n ? "checked" : ""}><span>${n}</span></label>`).join("")}
@@ -270,15 +269,12 @@
         <fieldset><legend>Penalización por fallo</legend><div class="chips">
           ${[["0", "Sin penalización"], ["0.3333", "−1/3 por fallo"], ["0.25", "−1/4 por fallo"]].map(([v, l]) => `<label class="chip"><input type="radio" name="p" value="${v}" ${S.set.pen === v ? "checked" : ""}><span>${l}</span></label>`).join("")}
         </div><p class="hint">El material no dice si el examen penaliza. Practica con −1/3 para no contestar a ciegas; en el resultado verás también la nota sin penalizar.</p></fieldset>
-        <fieldset><legend>Preguntas</legend><div class="chips">
-          ${[["mix", "Teoría y cálculos mezclados"], ["teoria", "Solo teoría"], ["calc", "Solo cálculos rápidos"]].map(([v, l]) => `<label class="chip"><input type="radio" name="s" value="${v}" ${c.src === v ? "checked" : ""}><span>${l}</span></label>`).join("")}
-        </div><p class="hint">Los cálculos son preguntas tipo test de pocos segundos (un paso de Bresenham, un Snell, un nivel de mipmap…). Los problemas largos del Tema 6 están en su propia sección.</p></fieldset>
         <div class="row"><button class="btn big" type="submit">Empezar el simulacro</button></div>
       </form>`;
     $("#f").addEventListener("submit", e => {
       e.preventDefault();
       const f = new FormData(e.target);
-      S.set.sim = { n: Number(f.get("n")), t: f.get("t"), src: f.get("s") };
+      S.set.sim = { n: Number(f.get("n")), t: f.get("t"), src: "mix" };
       S.set.pen = f.get("p");
       save();
       const ids = pickWeighted(poolBySource(S.set.sim.src), S.set.sim.n);
@@ -296,8 +292,7 @@
           ${TEMAS.map(t => `<label class="chip"><input type="checkbox" name="t" value="${t.k}" checked><span>${esc(t.n)}</span></label>`).join("")}
         </div><p class="hint"><button class="btn quiet" type="button" id="all">Marcar todos</button> <button class="btn quiet" type="button" id="none">Quitar todos</button></p></fieldset>
         <fieldset><legend>Tipo de pregunta</legend><div class="chips">
-          <label class="chip"><input type="checkbox" name="s" value="d" checked><span>Teoría de las diapositivas (${Q.filter(q => isD(q) && !isCalc(q)).length})</span></label>
-          <label class="chip"><input type="checkbox" name="s" value="ej" checked><span>Cálculos rápidos (${Q.filter(isCalc).length})</span></label>
+          <label class="chip"><input type="checkbox" name="s" value="d" checked><span>Diapositivas (${Q.filter(isD).length})</span></label>
           <label class="chip"><input type="checkbox" name="s" value="w" checked><span>Trampas de Wuolah (${Q.filter(isW).length})</span></label>
           <label class="chip"><input type="checkbox" name="s" value="dp" checked><span>Daypo (${Q.filter(isDP).length})</span></label>
         </div></fieldset>
@@ -315,7 +310,7 @@
       const fd = new FormData(f);
       const ts = fd.getAll("t"), ss = fd.getAll("s"), filt = fd.get("f");
       return Q.filter(q => ts.includes(q.t)
-        && ((ss.includes("d") && isD(q) && !isCalc(q)) || (ss.includes("ej") && isCalc(q)) || (ss.includes("w") && isW(q)) || (ss.includes("dp") && isDP(q)))
+        && ((ss.includes("d") && isD(q)) || (ss.includes("w") && isW(q)) || (ss.includes("dp") && isDP(q)))
         && (filt === "all" || (filt === "unseen" && !st(q.id)) || (filt === "fail" && st(q.id) && st(q.id).c < st(q.id).n) || (filt === "hard" && isHard(q))));
     };
     const upd = () => { const n = sel().length; $("#cnt").textContent = n ? `${n} preguntas encajan con estos filtros.` : "Ninguna pregunta encaja con estos filtros: amplía los temas o el tipo de pregunta."; };
@@ -342,8 +337,8 @@
     main.innerHTML = `
       <div class="page-h"><h1>Por temas y apartados</h1><p>Cada punto es una pregunta del tema. Practica el tema entero, hazlo en modo examen o entra solo en un apartado: el porcentaje de cada uno te dice dónde flojeas.</p></div>
       <div class="tlist">${TEMAS.map(t => {
-        const s = temaStats(t.k); const cc = s.qs.filter(isCalc).length; const tw = s.qs.filter(q => isW(q) || isDP(q)).length;
-        return `<div class="titem"><div><h3>${esc(t.n)} · ${esc(t.d)}</h3><p>${s.total} preguntas (${cc} de cálculo, ${tw} de Wuolah o Daypo) · vistas ${s.seen} · dominadas ${s.mast}${s.n ? " · acierto " + s.acc + " %" : ""}</p></div>
+        const s = temaStats(t.k); const tw = s.qs.filter(q => isW(q) || isDP(q)).length;
+        return `<div class="titem"><div><h3>${esc(t.n)} · ${esc(t.d)}</h3><p>${s.total} preguntas (${tw} de Wuolah o Daypo) · vistas ${s.seen} · dominadas ${s.mast}${s.n ? " · acierto " + s.acc + " %" : ""}</p></div>
           <div class="row"><button class="btn" data-p="${t.k}">Practicar</button><button class="btn ghost" data-e="${t.k}">Examen del tema</button></div>${dotsHTML(s.qs)}
           <div class="subs" role="group" aria-label="Apartados de ${esc(t.n)}">${subsOf(t.k).map(sb => { const x = subStats(t.k, sb); return `<button class="sub-b" type="button" data-sub="${esc(t.k + "|" + sb)}"><span>${esc(sb)}</span><small>${x.qs.length} · ${x.n ? x.acc + " %" : "sin hacer"}</small></button>`; }).join("")}</div></div>`;
       }).join("")}</div>`;

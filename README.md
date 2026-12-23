@@ -6,7 +6,7 @@ Web para practicar el test de teoría del **Parcial 2 de Gráficos por Computado
 
 ## Qué hay
 
-- **459 preguntas** tipo test de los cinco temas, cada una con su explicación y su apartado:
+- **385 preguntas** tipo test de teoría de los cinco temas (sin cálculos: las fórmulas de los algoritmos del Tema 6 se practican en «Problemas»), cada una con su explicación y su apartado:
   - Tema 6 · Rasterización (viewport, DDA, Bresenham, circunferencia, elipse, relleno, OpenGL, antialiasing)
   - Tema 7 · Culling y visibilidad (volúmenes envolventes, BVH, BSP, octrees, culling, z-buffer jerárquico, pintor, transparencias)
   - Tema 8 · Iluminación y sombreado (Phong, Blinn-Phong, atenuación, focos, Gouraud, Phong, baricéntricas, corrección de perspectiva)
@@ -16,7 +16,7 @@ Web para practicar el test de teoría del **Parcial 2 de Gráficos por Computado
 - Modos: simulacro con tiempo y penalización, práctica con corrección, todas las preguntas, por temas y por apartados, repaso de falladas, modo trampa y progreso.
 - **Chuleta** por tema y la lista de lo que los resúmenes de Wuolah cuentan distinto que las diapositivas.
 
-Fuentes de las preguntas: diapositivas de 2026 (`D`), cálculos rápidos (`EJ`), trampas de los resúmenes de Wuolah (`W`) y preguntas de teoría del Daypo de prácticas (`DP`). Las opciones se barajan y la correcta no suele ser la más larga.
+Fuentes de las preguntas: diapositivas de 2026 (`D`), cálculos (`EJ`, se guardan en el banco pero no salen en el test), trampas de los resúmenes de Wuolah (`W`) y preguntas de teoría del Daypo de prácticas (`DP`). Las opciones se barajan y la correcta no suele ser la más larga.
 
 El progreso se guarda solo en el navegador (`localStorage`); se puede exportar e importar desde «Progreso».
 
