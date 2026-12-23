@@ -6,7 +6,7 @@ Web para practicar el test de teoría del **Parcial 2 de Gráficos por Computado
 
 ## Qué hay
 
-- **480 preguntas** tipo test de los cinco temas, cada una con su explicación y su apartado:
+- **459 preguntas** tipo test de los cinco temas, cada una con su explicación y su apartado:
   - Tema 6 · Rasterización (viewport, DDA, Bresenham, circunferencia, elipse, relleno, OpenGL, antialiasing)
   - Tema 7 · Culling y visibilidad (volúmenes envolventes, BVH, BSP, octrees, culling, z-buffer jerárquico, pintor, transparencias)
   - Tema 8 · Iluminación y sombreado (Phong, Blinn-Phong, atenuación, focos, Gouraud, Phong, baricéntricas, corrección de perspectiva)

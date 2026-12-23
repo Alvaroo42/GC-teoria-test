@@ -3,7 +3,10 @@
   "use strict";
 
   // ——— Datos fijos ———
-  const Q = B.preguntas;
+  // Los cálculos del Tema 6 que ya se practican en «Problemas» (viewport, DDA, Bresenham línea y
+  // circunferencia) no entran en el test. Se filtran aquí para no cambiar los ids de las demás.
+  const EN_PROBLEMAS = ["Viewport", "DDA", "Bresenham línea", "Circunferencia"];
+  const Q = B.preguntas.filter(q => !(q.t === "RAS" && q.src.includes("EJ") && EN_PROBLEMAS.includes(q.sub)));
   const byId = Object.create(null);
   Q.forEach(q => (byId[q.id] = q));
 
@@ -31,6 +34,8 @@
   const KEY = "gc-teoria-test-v1";
   const DEF = () => ({ q: {}, hist: [], mar: null, prob: {}, set: { pen: "0.3333", theme: null, fecha: "", sim: { n: 30, t: "60", src: "mix" } } });
   let S = load();
+  // Si la maratón guardada tiene preguntas que ya no están en el banco, se quitan las pendientes
+  if (S.mar && Array.isArray(S.mar.order)) S.mar.order = S.mar.order.slice(0, S.mar.i).concat(S.mar.order.slice(S.mar.i).filter(id => byId[id]));
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
